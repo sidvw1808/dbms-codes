@@ -1,0 +1,58 @@
+📘 Database & Collection
+use assignment10
+db.createCollection('student')
+
+📥 Data Insertion
+db.student.insert({roll:1,name:"navin",age:21,subject_marks:{OOP:70,DSA:80}})
+db.student.insertMany([
+  {roll:2,name:"saurabh",age:19,subject_marks:{OOP:90,DSA:85}},
+  {roll:3,name:"aditya",age:20,subject_marks:{OOP:82,DSA:74}},
+  {roll:4,name:"anusha",age:19,subject_marks:{OOP:70,DSA:65}},
+  {roll:5,name:"anurag",age:20,subject_marks:{OOP:98,DSA:95}}
+])
+
+⚙️ Indexing
+🧷 Unique Index
+db.student.createIndex({roll:1},{unique:true})
+
+🔤 Simple Index
+db.student.createIndex({name:1})
+
+🧮 Compound Index
+db.student.createIndex({"subject_marks.OOP":-1,"subject_marks.DSA":-1})
+
+🔎 View All Indexes
+db.student.getIndexes()
+
+📊 Aggregation Examples
+🪪 1. Distinct values
+db.student.distinct("age")
+
+👥 2. Group by age (count of students)
+db.student.aggregate([
+  {$group:{_id:"$age", count:{$sum:1}}},
+  {$sort:{"_id":1}}
+])
+
+🥇 3. Find Maximum OOP Marks
+db.student.aggregate([
+  {$group:{_id:"OOP", maxMarks:{$max:"$subject_marks.OOP"}}}
+])
+
+🥈 4. Find Minimum DSA Marks
+db.student.aggregate([
+  {$group:{_id:"DSA", minMarks:{$min:"$subject_marks.DSA"}}}
+])
+
+🧮 5. Calculate Total Marks (OOP + DSA) per Student
+db.student.aggregate([
+  {$project:{_id:"$roll", sum:{$sum:["$subject_marks.OOP","$subject_marks.DSA"]}}},
+  {$sort:{sum:1}}
+])
+
+🗂️ Sorting Examples
+🔤 Sort by Name
+db.student.find().pretty().sort({name:1})
+
+🧠 Sort by Highest Subject Marks (OOP & DSA)
+db.student.find().pretty().sort({"subject_marks.OOP":-1,"subject_marks.DSA":-1})

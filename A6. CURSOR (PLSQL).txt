@@ -1,0 +1,60 @@
+DROP TABLE IF EXISTS N_RollCall;
+DROP TABLE IF EXISTS O_RollCall;
+
+CREATE TABLE O_RollCall (
+    roll_no INT PRIMARY KEY,
+    name TEXT
+);
+
+CREATE TABLE N_RollCall (
+    roll_no INT,
+    name TEXT
+);
+
+INSERT INTO O_RollCall VALUES (1, 'Sidd'), (2, 'Ram'), (3, 'Priya');
+INSERT INTO N_RollCall VALUES (2, 'Ram'), (3, 'Priya'), (4, 'Amit'), (5, 'Sneha');
+
+
+
+
+
+
+DROP PROCEDURE IF EXISTS merge_rollcalls(INT);
+
+CREATE OR REPLACE PROCEDURE merge_rollcalls(p_min_roll INT)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    rec RECORD;
+    cur_new CURSOR(p_min_roll INT) FOR
+        SELECT roll_no, name FROM N_RollCall WHERE roll_no >= p_min_roll;
+BEGIN
+    OPEN cur_new(p_min_roll);
+    LOOP
+        FETCH cur_new INTO rec;
+        EXIT WHEN NOT FOUND;
+
+        IF NOT EXISTS (SELECT 1 FROM O_RollCall WHERE roll_no = rec.roll_no) THEN
+            INSERT INTO O_RollCall VALUES (rec.roll_no, rec.name);
+            RAISE NOTICE 'Inserted: % - %', rec.roll_no, rec.name;
+        ELSE
+            RAISE NOTICE 'Skipped: % - Already exists', rec.roll_no;
+        END IF;
+    END LOOP;
+    CLOSE cur_new;
+    RAISE NOTICE 'Merge Complete!';
+END $$;
+
+
+
+
+
+
+CALL merge_rollcalls(1);
+
+
+
+
+
+
+SELECT * FROM O_RollCall;

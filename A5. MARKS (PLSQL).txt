@@ -1,0 +1,48 @@
+DROP TABLE IF EXISTS stud_marks;
+DROP TABLE IF EXISTS result;
+
+CREATE TABLE stud_marks (
+    name TEXT,
+    total_marks INT
+);
+
+CREATE TABLE result (
+    roll_number INT,
+    name TEXT,
+    class TEXT
+);
+DROP PROCEDURE IF EXISTS proc_grade(INT, TEXT, INT);
+
+CREATE OR REPLACE PROCEDURE proc_grade(
+    roll_no INT,
+    sname TEXT,
+    marks INT
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    grade TEXT;
+BEGIN
+    IF marks <= 1500 AND marks >= 990 THEN
+        grade := 'DISTINCTION';
+        RAISE NOTICE 'DISTINCTION';
+    ELSIF marks <= 989 AND marks >= 900 THEN
+        grade := 'FIRST CLASS';
+        RAISE NOTICE 'FIRST CLASS';
+    ELSIF marks <= 899 AND marks >= 825 THEN
+        grade := 'HIGHER SECOND CLASS';
+        RAISE NOTICE 'HIGHER SECOND CLASS';
+    ELSE
+        grade := 'FAIL';
+        RAISE NOTICE 'FAIL';
+    END IF;
+
+    INSERT INTO result VALUES (roll_no, sname, grade);
+    INSERT INTO stud_marks VALUES (sname, marks);
+
+    RAISE NOTICE 'SUCCESSFUL';
+END;
+$$;
+CALL proc_grade(2, 'Ram', 1500);
+SELECT * FROM result;
+SELECT * FROM stud_marks;

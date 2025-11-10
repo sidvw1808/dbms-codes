@@ -1,0 +1,68 @@
+DROP TABLE IF EXISTS borrower, fine;
+
+CREATE TABLE borrower (
+    roll_no INT,
+    name VARCHAR(50),
+    dateofissue DATE,
+    nameofbook VARCHAR(100),
+    status CHAR(1)
+);
+
+CREATE TABLE fine (
+    roll_no INT,
+    date_returned DATE,
+    amt NUMERIC(10,2)
+);
+
+INSERT INTO borrower VALUES 
+(101, 'Rahul', CURRENT_DATE - INTERVAL '20 days', 'DBMS', 'I'),
+(102, 'Sneha', CURRENT_DATE - INTERVAL '35 days', 'C Programming', 'I'),
+(103, 'Amit', CURRENT_DATE - INTERVAL '10 days', 'Data Science', 'I');
+
+DO $$
+DECLARE
+    v_rollno INT := 101;              
+    v_bookname TEXT := 'DBMS';        
+    v_days INT;
+    v_fine NUMERIC(10,2) := 0;
+    v_dateofissue DATE;
+    v_status CHAR(1);
+BEGIN
+    BEGIN
+        SELECT dateofissue, status 
+        INTO v_dateofissue, v_status
+        FROM borrower
+        WHERE roll_no = v_rollno AND nameofbook = v_bookname;
+
+        IF v_status = 'R' THEN
+            RAISE NOTICE 'Book already returned.';
+        ELSE
+            v_days := CURRENT_DATE - v_dateofissue;
+
+            IF v_days > 30 THEN
+                v_fine := v_days * 50;
+            ELSIF v_days >= 15 THEN
+                v_fine := v_days * 5;
+            ELSE
+                v_fine := 0;
+            END IF;
+
+            UPDATE borrower
+            SET status = 'R'
+            WHERE roll_no = v_rollno AND nameofbook = v_bookname;
+
+            IF v_fine > 0 THEN
+                INSERT INTO fine VALUES (v_rollno, CURRENT_DATE, v_fine);
+                RAISE NOTICE 'Fine of Rs. % added for Roll No: %', v_fine, v_rollno;
+            ELSE
+                RAISE NOTICE 'No fine for Roll No: %', v_rollno;
+            END IF;
+        END IF;
+
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE NOTICE 'No such record found for Roll No: % and Book: %', v_rollno, v_bookname;
+        WHEN OTHERS THEN
+            RAISE NOTICE 'Unexpected error occurred.';
+    END;
+END $$;

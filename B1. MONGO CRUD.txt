@@ -1,0 +1,69 @@
+✅ Step 1: Select / Create Database
+use LibraryDB
+
+✅ Step 2: Insert Documents (CREATE)
+db.books.insertMany([
+  { book_id: 1, title: "DBMS Fundamentals", author: "Navathe", category: "Database", price: 500, quantity: 10 },
+  { book_id: 2, title: "Operating Systems", author: "Galvin", category: "Systems", price: 600, quantity: 5 },
+  { book_id: 3, title: "Computer Networks", author: "Tanenbaum", category: "Networking", price: 700, quantity: 8 },
+  { book_id: 4, title: "Python Programming", author: "John Zelle", category: "Programming", price: 550, quantity: 12 },
+  { book_id: 5, title: "AI Basics", author: "Russell", category: "Artificial Intelligence", price: 900, quantity: 3 }
+])
+
+✅ Step 3: Read / Query Documents (READ)
+📘 1. Display all books
+db.books.find().pretty()
+
+📘 2. Find books by a specific author
+db.books.find({ author: "Navathe" })
+
+📘 3. Find books with price greater than 600
+db.books.find({ price: { $gt: 600 } })
+
+📘 4. Find books where category is “Programming” OR price < 600
+db.books.find({ $or: [ { category: "Programming" }, { price: { $lt: 600 } } ] })
+
+📘 5. Find books where quantity is between 5 and 10
+db.books.find({ quantity: { $gte: 5, $lte: 10 } })
+
+✅ Step 4: Update Documents (UPDATE)
+📘 1. Update price of a book
+db.books.updateOne(
+  { book_id: 2 },
+  { $set: { price: 650 } }
+)
+
+📘 2. Increase price of all books by 10%
+db.books.updateMany(
+  {},
+  { $mul: { price: 1.10 } }
+)
+
+📘 3. Save method (insert if not exists, update if exists)
+db.books.save({ book_id: 6, title: "ML Concepts", author: "Andrew Ng", category: "AI", price: 800, quantity: 4 })
+
+
+save() automatically updates if _id already exists, otherwise inserts a new document.
+
+✅ Step 5: Delete Documents (DELETE)
+📘 1. Delete a specific book
+db.books.deleteOne({ book_id: 5 })
+
+📘 2. Delete all books in a category
+db.books.deleteMany({ category: "Systems" })
+
+✅ Step 6: Extra — Sorting and Projection
+📘 Sort by price descending
+db.books.find().sort({ price: -1 })
+
+📘 Show only title and price fields
+db.books.find({}, { title: 1, price: 1, _id: 0 })
+
+✅ Step 7: Logical Query Example
+Find books that are in category “AI” and have price > 700
+db.books.find({
+  $and: [
+    { category: "Artificial Intelligence" },
+    { price: { $gt: 700 } }
+  ]
+})

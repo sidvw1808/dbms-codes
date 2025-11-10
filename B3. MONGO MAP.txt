@@ -1,0 +1,36 @@
+// Step 1: Create Collection
+db.createCollection("Journal")
+
+// Step 2: Insert Sample Documents
+db.Journal.insertMany([
+  { book_id: 1, book_name: "JavaOOP", amt: 500, status: "Available" },
+  { book_id: 1, book_name: "JavaOOP", amt: 400, status: "Not Available" },
+  { book_id: 1, book_name: "Java", amt: 300, status: "Not Available" },
+  { book_id: 2, book_name: "Java", amt: 300, status: "Available" },
+  { book_id: 2, book_name: "OPP", amt: 200, status: "Available" },
+  { book_id: 3, book_name: "C++", amt: 200, status: "Available" },
+  { book_id: 3, book_name: "C++", amt: 150, status: "Available" },
+  { book_id: 3, book_name: "C++", amt: 200, status: "Not Available" },
+  { book_id: 4, book_name: "OPP C++", amt: 400, status: "Available" },
+  { book_id: 5, book_name: "C++ Java", amt: 400, status: "Not Available" }
+])
+
+// Step 3: Define Map Function
+var mapFunction = function() {
+  emit(this.book_id, this.amt);
+};
+
+// Step 4: Define Reduce Function
+var reduceFunction = function(key, values) {
+  return Array.sum(values);
+};
+
+// Step 5: Apply MapReduce
+db.Journal.mapReduce(
+  mapFunction,
+  reduceFunction,
+  { out: "new" }
+)
+
+// Step 6: View Output
+db.new.find().pretty()

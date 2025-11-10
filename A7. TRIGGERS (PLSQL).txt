@@ -1,0 +1,83 @@
+DROP TABLE IF EXISTS Library_Audit;
+DROP TABLE IF EXISTS Library;
+
+CREATE TABLE Library (
+    book_id SERIAL PRIMARY KEY,
+    title TEXT,
+    author TEXT,
+    price NUMERIC(10,2)
+);
+
+CREATE TABLE Library_Audit (
+    audit_id SERIAL PRIMARY KEY,
+    book_id INT,
+    old_title TEXT,
+    old_author TEXT,
+    old_price NUMERIC(10,2),
+    action_type TEXT,
+    action_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Sample data
+INSERT INTO Library (title, author, price)
+VALUES 
+('DBMS Fundamentals', 'Navathe', 500),
+('Operating Systems', 'Galvin', 600),
+('Computer Networks', 'Tanenbaum', 700);
+
+
+
+
+
+
+CREATE OR REPLACE FUNCTION audit_library_changes()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    -- For both UPDATE and DELETE, insert the old data into Library_Audit
+    INSERT INTO Library_Audit(book_id, old_title, old_author, old_price, action_type)
+    VALUES (OLD.book_id, OLD.title, OLD.author, OLD.price, TG_OP);
+
+    RETURN OLD;  -- Return the old record
+END;
+$$;
+
+
+
+
+
+
+CREATE TRIGGER trg_library_audit
+AFTER UPDATE OR DELETE
+ON Library
+FOR EACH ROW
+EXECUTE FUNCTION audit_library_changes();
+
+
+
+
+
+
+UPDATE Library SET price = 650 WHERE book_id = 2;
+
+
+
+
+
+
+DELETE FROM Library WHERE book_id = 3;
+
+
+
+
+
+
+SELECT * FROM Library;
+
+
+
+
+
+
+SELECT * FROM Library_Audit;
